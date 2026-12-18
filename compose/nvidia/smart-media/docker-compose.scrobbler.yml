@@ -1,32 +1,32 @@
 services:
-  koito:
-    image: gabehf/koito:latest
-    container_name: koito
-    env_file: .env
-    depends_on:
-      - db
-    # environment:
-    #   - KOITO_DATABASE_URL=postgres://postgres:secret_password@db:5432/koitodb
-    #   - KOITO_ALLOWED_HOSTS=*
-    # ports:
-    #   - "4110:4110"
-    volumes:
-      - ${DATA_DIR}/koito/koito-data:/etc/koito
-    restart: unless-stopped
-    networks:
-      - traefik_network
-      - scrobbler_internal
+  # koito:
+  #   image: gabehf/koito:latest
+  #   container_name: koito
+  #   env_file: .env
+  #   depends_on:
+  #     - db
+  #   # environment:
+  #   #   - KOITO_DATABASE_URL=postgres://postgres:secret_password@db:5432/koitodb
+  #   #   - KOITO_ALLOWED_HOSTS=*
+  #   # ports:
+  #   #   - "4110:4110"
+  #   volumes:
+  #     - ${DATA_DIR}/koito/koito-data:/etc/koito
+  #   restart: unless-stopped
+  #   networks:
+  #     - traefik_network
+  #     - scrobbler_internal
 
-    labels:
-      - "traefik.enable=true"
-      ## Oauth2 authentication
-      - "traefik.http.routers.koito.rule=Host(`koito.techsanctuary.me`)"
-      - "traefik.http.routers.koito.entrypoints=https"
-      - "traefik.http.routers.koito.tls=true"
-      - "traefik.http.routers.koito.middlewares=chain-tinyauth-oauth@file"
-      - "traefik.http.routers.koito.service=koito"
-      - "traefik.http.services.koito.loadbalancer.server.port=4110"
-      - "traefik.docker.network=traefik_network"
+  #   labels:
+  #     - "traefik.enable=true"
+  #     ## Oauth2 authentication
+  #     - "traefik.http.routers.koito.rule=Host(`koito.techsanctuary.me`)"
+  #     - "traefik.http.routers.koito.entrypoints=https"
+  #     - "traefik.http.routers.koito.tls=true"
+  #     - "traefik.http.routers.koito.middlewares=chain-tinyauth-oauth@file"
+  #     - "traefik.http.routers.koito.service=koito"
+  #     - "traefik.http.services.koito.loadbalancer.server.port=4110"
+  #     - "traefik.docker.network=traefik_network"
 
   db:
     image: postgres:16

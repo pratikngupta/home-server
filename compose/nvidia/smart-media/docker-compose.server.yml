@@ -8,7 +8,7 @@
 
 services:
   plex:
-    image: plexinc/pms-docker:latest
+    image: lscr.io/linuxserver/plex:latest
     container_name: plex
     environment:
       - PUID=1000
@@ -28,6 +28,8 @@ services:
       - /mnt/storage/photo/google:/mnt/photo/google
       - /mnt/storage/photo/original-archive:/mnt/photo/original-archive
       - ${DRIVE_POOL}:/DRIVE_POOL
+      - /mnt/docker/appData/data/media-server/dispatcharr_vod:/VODS:ro
+
     tmpfs:
       - /transcode:size=15G
     network_mode: host
@@ -52,10 +54,9 @@ services:
     #condition: service_healthy
 
   jellyfin:
-    image: jellyfin/jellyfin
+    image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin
     # Optional - specify the uid and gid you would like Jellyfin to use instead of root
-    user: 1000:1000
     group_add:
       - "993" # render
       - "44" # video
@@ -67,9 +68,12 @@ services:
       - ${DATA_DIR}/jellyfin/cache:/cache
       - ${MEDIA_DIR}/media:/media
       - ${DRIVE_POOL}:/DRIVE_POOL
+      - /mnt/docker/appData/data/media-server/dispatcharr_vod:/VODS
     restart: "unless-stopped"
     env_file: .env
     environment:
+      - PUID=1000
+      - PGID=1000
       - JELLYFIN_PublishedServerUrl=https://jellyfin.${DOMAIN}
     labels:
       - "traefik.enable=true"
@@ -95,6 +99,8 @@ services:
     #   - "4533:4533"
     restart: unless-stopped
     env_file: .env
+    environment:
+      - ND_JELLYFIN_ENABLED=true
     volumes:
       - ${DATA_DIR}/navidrome:/data:rw
       - ${MEDIA_DIR}/media/music:/music:ro
@@ -127,7 +133,7 @@ services:
     #   - 13378:80
     env_file: .env
     volumes:
-      - ${MEDIA_DIR}/media:/movies:/audiobooks
+      - ${MEDIA_DIR}/media:/audiobooks
       - ${DATA_DIR}/audiobookshelf/config:/config
       - ${DATA_DIR}/audiobookshelf/metadata:/metadata
     environment:
@@ -140,7 +146,7 @@ services:
       - "traefik.http.routers.audiobookshelf-rtr.rule=Host(`shelf.$DOMAIN`)"
       - "traefik.http.routers.audiobookshelf-rtr.priority=99"
       - "traefik.http.routers.audiobookshelf-rtr.tls=true"
-      - "traefik.http.routers.audiobookshelf-rtr.middlewares=chain-no-auth@file"
+      - "traefik.http.routers.audiobookshelf-rtr.middlewares=chain-no-auth@file,secure-media-mw@file"
       - "traefik.http.routers.audiobookshelf-rtr.service=audiobookshelf-svc"
       - "traefik.http.services.audiobookshelf-svc.loadbalancer.server.port=80"
 
@@ -186,56 +192,56 @@ services:
       - /dev/dri:/dev/dri
     runtime: nvidia
 
-  threadfin:
-    image: fyb3roptik/threadfin:latest
-    container_name: threadfin
-    restart: unless-stopped
-    env_file: .env
-    networks:
-      - traefik_network
-    volumes:
-      - ${DATA_DIR}/threadfin/conf:/home/threadfin/conf
-      - ${DATA_DIR}/threadfin/temp:/tmp/threadfin
-      - ${DATA_DIR}/iptv/public/guide.xml:/home/epg/guide.xml:ro
-    environment:
-      - TZ=America/Toronto 
-      - PUID=1000
-      - PGID=1000
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.threadfin.rule=Host(`threadfin.${DOMAIN}`)"
-      - "traefik.http.routers.threadfin.entrypoints=https"
-      - "traefik.http.routers.threadfin.tls=true"
-      - "traefik.http.services.threadfin.loadbalancer.server.port=34400"
-      - "traefik.http.routers.threadfin.middlewares=secure-media-mw@file,chain-no-auth@file"
+  # threadfin:
+  #   image: fyb3roptik/threadfin:latest
+  #   container_name: threadfin
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   networks:
+  #     - traefik_network
+  #   volumes:
+  #     - ${DATA_DIR}/threadfin/conf:/home/threadfin/conf
+  #     - ${DATA_DIR}/threadfin/temp:/tmp/threadfin
+  #     - ${DATA_DIR}/iptv/public/guide.xml:/home/epg/guide.xml:ro
+  #   environment:
+  #     - TZ=America/Toronto 
+  #     - PUID=1000
+  #     - PGID=1000
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.threadfin.rule=Host(`threadfin.${DOMAIN}`)"
+  #     - "traefik.http.routers.threadfin.entrypoints=https"
+  #     - "traefik.http.routers.threadfin.tls=true"
+  #     - "traefik.http.services.threadfin.loadbalancer.server.port=34400"
+  #     - "traefik.http.routers.threadfin.middlewares=secure-media-mw@file,chain-no-auth@file"
 
 
-  epg-grabber:
-    image: ghcr.io/iptv-org/epg:master
-    container_name: epg-grabber
-    user: "1000:1000"
-    env_file: .env
-    networks:
-      - traefik_network
-    environment:
-      - TZ=America/Toronto
-      - CRON_SCHEDULE=0 0 * * * # Runs every night at midnight
-    volumes:
-      - ${DATA_DIR}/iptv/channels.xml:/epg/channels.xml
-      - ${DATA_DIR}/iptv/public:/epg/public
-      - ${DATA_DIR}/iptv/api:/mnt/docker/appData/data:ro
+  # epg-grabber:
+  #   image: ghcr.io/iptv-org/epg:master
+  #   container_name: epg-grabber
+  #   user: "1000:1000"
+  #   env_file: .env
+  #   networks:
+  #     - traefik_network
+  #   environment:
+  #     - TZ=America/Toronto
+  #     - CRON_SCHEDULE=0 0 * * * # Runs every night at midnight
+  #   volumes:
+  #     - ${DATA_DIR}/iptv/channels.xml:/epg/channels.xml
+  #     - ${DATA_DIR}/iptv/public:/epg/public
+  #     - ${DATA_DIR}/iptv/api:/mnt/docker/appData/data:ro
 
-    restart: unless-stopped
-    # labels:
-    #   - "traefik.enable=true"
-    #   - "traefik.http.routers.epg.rule=Host(`epg.${DOMAIN}`)"
-    #   - "traefik.http.routers.epg.entrypoints=https"
-    #   - "traefik.http.routers.epg.tls=true"
-    #   - "traefik.http.services.epg.loadbalancer.server.port=3000"
-    #   - "traefik.http.routers.epg.middlewares=secure-media-mw@file,chain-no-auth@file"
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
+  #   restart: unless-stopped
+  #   # labels:
+  #   #   - "traefik.enable=true"
+  #   #   - "traefik.http.routers.epg.rule=Host(`epg.${DOMAIN}`)"
+  #   #   - "traefik.http.routers.epg.entrypoints=https"
+  #   #   - "traefik.http.routers.epg.tls=true"
+  #   #   - "traefik.http.services.epg.loadbalancer.server.port=3000"
+  #   #   - "traefik.http.routers.epg.middlewares=secure-media-mw@file,chain-no-auth@file"
+  #   dns:
+  #     - 8.8.8.8
+  #     - 1.1.1.1
 networks:
   traefik_network:
     external: true

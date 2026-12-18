@@ -1,0 +1,23 @@
+services:
+  mdrop:
+    image: samapriya/mdrop:latest
+    container_name: mdrop
+    tmpfs:
+      - /tmp/mdrop:size=1g,mode=1777
+    restart: unless-stopped
+    networks:
+      - traefik_network
+    labels:
+      - "traefik.enable=true"
+      ## Oauth2 authentication
+      - "traefik.http.routers.mark.rule=Host(`mark.techsanctuary.me`)"
+      - "traefik.http.routers.mark.entrypoints=https"
+      - "traefik.http.routers.mark.tls=true"
+      - "traefik.http.routers.mark.middlewares=chain-tinyauth-oauth@file"
+      - "traefik.http.routers.mark.service=mark"
+      - "traefik.http.services.mark.loadbalancer.server.port=8000"
+      - "traefik.docker.network=traefik_network"
+
+networks:
+  traefik_network:
+    external: true

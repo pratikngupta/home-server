@@ -9,7 +9,7 @@
 services:
   # Radarr: Movie management system
   radarr:
-    image: linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
     environment:
       - PUID=1000
@@ -136,7 +136,7 @@ services:
 
   # Sonarr: TV management system
   sonarr:
-    image: linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
     environment:
       - PUID=1000
@@ -197,7 +197,7 @@ services:
 
   # Prowlarr: Indexer manager
   prowlarr:
-    image: linuxserver/prowlarr
+    image: lscr.io/linuxserver/prowlarr
     container_name: prowlarr
     environment:
       - PUID=1000
@@ -252,6 +252,52 @@ services:
     #depends_on:
     #mount-check:
     #condition: service_healthy
+
+  dispatcharr:
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    image: ghcr.io/dispatcharr/dispatcharr:latest
+    restart: unless-stopped
+    container_name: dispatcharr
+    networks:
+      - traefik_network
+    ports:
+      - 9191:9191
+    volumes:
+      - /mnt/docker/appData/data/media-server/dispatcharr:/data
+      - /mnt/docker/appData/data/media-server/dispatcharr_vod:/VODS
+    environment:
+      - DISPATCHARR_ENV=aio
+      - REDIS_HOST=localhost
+      - CELERY_BROKER_URL=redis://localhost:6379/0
+      - DISPATCHARR_LOG_LEVEL=info
+    labels:
+      - "dev.dozzle.group=Smart Media"
+      - "traefik.enable=true"
+      - "traefik.http.routers.dispatcharr-rtr.entrypoints=https"
+      - "traefik.http.routers.dispatcharr-rtr.rule=Host(`iptv.techsanctuary.me`)"
+      - "traefik.http.routers.dispatcharr-rtr.priority=99"
+      - "traefik.http.routers.dispatcharr-rtr.tls=true"
+      - "traefik.http.routers.dispatcharr-rtr.middlewares=chain-no-auth@file"
+      - "traefik.http.routers.dispatcharr-rtr.service=dispatcharr-svc"
+      - "traefik.http.services.dispatcharr-svc.loadbalancer.server.port=9191"
+    #
+    # Uncomment to enable high priority for streaming (required if UWSGI_NICE_LEVEL < 0)
+    #cap_add:
+    #  - SYS_NICE
+    # Optional for hardware acceleration
+    devices:
+     - /dev/dri:/dev/dri  # For Intel/AMD GPU acceleration (VA-API)
+    # Uncomment the following lines for NVIDIA GPU support
+    # NVidia GPU support (requires NVIDIA Container Toolkit)
+    #deploy:
+    #  resources:
+    #      reservations:
+    #          devices:
+    #              - driver: nvidia
+    #                count: all
+    #                capabilities: [gpu]
 
 networks:
   traefik_network:

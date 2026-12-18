@@ -13,3 +13,14 @@ appdata/
 pgdata/
 
 *.toml
+# Runtime data (agent fingerprints, caches)
+beszel_agent_data/
+*_agent_data/
+
+# Large images (GOAT.jpg is 25M; keep assets out of git)
+*.jpg
+*.jpeg
+*.png
+
+# Backup files
+*.bak

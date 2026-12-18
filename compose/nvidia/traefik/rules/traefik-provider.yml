@@ -3,23 +3,22 @@ http:
     jellyfin-svc:
       loadBalancer:
         servers:
-          - url: "http://192.168.2.102:8096"
+          - url: "http://10.0.0.195:8096"
 
     plex-media-server:
       loadBalancer:
         servers:
-          - url: "http://192.168.2.102:32400"
+          - url: "http://10.0.0.195:32400"
 
     homeassistant-server:
       loadBalancer:
         servers:
-          - url: "http://192.168.2.102:8123"
+          - url: "http://10.0.0.19502:8123"
     
-    bell-router:
+    syncthing-server:
       loadBalancer:
         servers:
-          - url: "http://192.168.2.1:80"
-
+          - url: "http://10.0.0.195:8384"
 
     # podify-media-server:
     #   loadBalancer:
