@@ -1,0 +1,58 @@
+services:  
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - beszel_network
+      - traefik_network
+    # ports:
+    #   - 8090:8090
+    volumes:
+      - ${DATA_DIR}/beszel_data:/beszel_data
+      - ${DATA_DIR}/beszel_socket:/beszel_socket
+    # healthcheck:
+    #   test: ['CMD', '/beszel', 'health', '--url', 'http://localhost:8090']
+    #   interval: 120s
+    #   start_period: 10s
+    #   timeout: 5s
+    labels:
+      # traefik enable
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_network"
+      - "traefik.http.routers.beszel.rule=Host(`beszel.webninja.me`)"
+      - "traefik.http.routers.beszel.entrypoints=https"
+      - "traefik.http.routers.beszel.priority=1"
+      - "traefik.http.routers.beszel.tls=true"
+      - "traefik.http.routers.beszel.service=beszel"
+      - "traefik.http.routers.beszel.middlewares=chain-no-auth@file"
+      - "traefik.http.services.beszel.loadbalancer.server.port=8090"
+
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    networks:
+      - beszel_network
+    env_file:
+      - .env
+    volumes:
+      - ${DATA_DIR}//beszel_agent_data:/var/lib/beszel-agent
+      - ${DATA_DIR}/beszel_socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: http://beszel:8090
+      TOKEN: ${BEZEL_TOKEN}
+      KEY: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJCh9JdUrKSI4SWMyUpKrIbLu5AsweD5gshLqZj9MfEr"
+    # healthcheck:
+    #   test: ['CMD', '/agent', 'health']
+    #   interval: 120s
+
+networks:
+  traefik_network:
+    external: true
+  beszel_network:
+    driver: bridge

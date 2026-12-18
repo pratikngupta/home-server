@@ -1,0 +1,35 @@
+services:
+  frigate:
+    container_name: frigate
+    privileged: true # this may not be necessary for all setups
+    restart: unless-stopped
+    stop_grace_period: 30s # allow enough time to shut down the various services
+    image: ghcr.io/blakeblackshear/frigate:stable-rocm
+    shm_size: "512mb" # update for your cameras based on calculation above
+    env_file: .env
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/kfd:/dev/kfd
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DATA_DIR}/frigate/config:/config
+      - ${DATA_DIR}/frigate/storage:/media/frigate
+      - type: tmpfs # 1GB In-memory filesystem for recording segment storage
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"
+      # - "5000:5000" # Internal unauthenticated access. Expose carefully.
+      - "8554:8554" # RTSP feeds
+      - "8555:8555/tcp" # WebRTC over tcp
+      - "8555:8555/udp" # WebRTC over udp
+    labels:
+      - "com.centurylinklabs.watchtower.scope=frigate"
+      - "traefik.enable=true"
+      - "traefik.http.routers.frigate.rule=Host(`frigate.webninja.me`)"
+      - "traefik.http.routers.frigate.entrypoints=https"
+      - "traefik.http.routers.frigate.tls=true"
+      - "traefik.http.routers.frigate.service=frigate-server@file"
+      - "traefik.http.services.frigate.loadBalancer.server.port=8971"
+      - "traefik.http.services.frigate.loadBalancer.passHostHeader=true"

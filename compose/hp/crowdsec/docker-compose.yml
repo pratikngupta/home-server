@@ -9,14 +9,16 @@ services:
     ports:
       - 8080:8080
     environment:
-      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors crowdsecurity/iptables crowdsecurity/linux crowdsecurity/nginx crowdsecurity/sshd"
+      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors crowdsecurity/iptables crowdsecurity/linux crowdsecurity/nginx crowdsecurity/sshd Dominic-Wagner/vaultwarden"
       GID: 1000
     volumes:
       - /crowdsec/logs/web:/logs/web:ro
       - /var/log:/var/log:ro
       - ${DATA_DIR}/crowdsec/data:/var/lib/crowdsec/data
       - ${DATA_DIR}/crowdsec/config:/etc/crowdsec
+      - ${DATA_DIR}/va:/etc/crowdsec/acquis
       - /home/pratik/appData/logs/traefik:/logs/traefik:ro
+      # - ${DATA_DIR}/vaultwarden:/var/log/vaultwarden:ro
 
 
   # CrowdSec Bouncer - Cloudflare

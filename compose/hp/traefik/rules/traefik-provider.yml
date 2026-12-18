@@ -13,17 +13,46 @@ http:
     homeassistant-server:
       loadBalancer:
         servers:
-          - url: "http://192.168.2.125:8123"
+          - url: "http://10.0.0.228:8123"
 
     ha-music-server:
       loadBalancer:
         servers:
-          - url: "http://192.168.2.125:8095"
+          - url: "http://10.0.0.228:8095"
+
+    esphome-server:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.0.228:6052"
+
+    matter-server:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.0.228:5580"
+
+    scrypted-server:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.0.228:11080"
+
+    smart-garage-cv:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.0.228:9090"
+
+    frigate-server:
+      loadBalancer:
+        servers:
+          - url: "https://10.0.0.228:8971"
 
     # podify-media-server:
     #   loadBalancer:
     #     servers:
     #       - url: "http://192.168.2.55:3000"
+    syncthing-server:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.0.228:8384"
 tls:
   options:
     default:

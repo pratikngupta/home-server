@@ -1,0 +1,12 @@
+[submodule "compose/hp/Smart-Garage"]
+	path = compose/hp/Smart-Garage
+	url = git@github.com:pratikngupta/Smart-Garage.git
+[submodule "compose/hp/front-door-camera"]
+	path = compose/hp/front-door-camera
+	url = git@github.com:pratikngupta/front-door-camera.git
+[submodule "compose/hp/tapo-door-bell"]
+	path = compose/hp/tapo-door-bell
+	url = git@github.com:pratikngupta/tapo-door-bell.git
+[submodule "compose/hp/SMS-Relay"]
+	path = compose/hp/SMS-Relay
+	url = git@github.com:pratikngupta/SMS-Relay.git

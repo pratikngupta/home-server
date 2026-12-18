@@ -1,0 +1,59 @@
+services:
+  mosquitto-init:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto_init
+    user: "1000:1000"
+    volumes:
+      - ${DATA_DIR}/mqtt/config:/mosquitto/config
+    environment:
+      MQTT_USER: ${MQTT_USER:-mosquitto}
+      MQTT_PASS: ${MQTT_PASSWORD:-${MQTT_PASS:-mosquitto}}
+    entrypoint: >
+      sh -c "rm -f /mosquitto/config/pwfile &&
+             mosquitto_passwd -b -c /mosquitto/config/pwfile \"$$MQTT_USER\" \"$$MQTT_PASS\" &&
+             chmod 0644 /mosquitto/config/pwfile"
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ${DATA_DIR}/mqtt/config:/mosquitto/config
+      - ${DATA_DIR}/mqtt/data:/mosquitto/data
+      - ${DATA_DIR}/mqtt/log:/mosquitto/log
+    depends_on:
+      mosquitto-init:
+        condition: service_completed_successfully
+
+  mqttui:
+    image: terdia07/mqttui
+    container_name: mqttui
+    restart: unless-stopped
+    env_file: .env
+    # ports:
+    #   - "5000:5000"
+    volumes:
+      - ${DATA_DIR}/mqttui:/app/data
+    environment:
+      - MQTTUI_ADMIN_USER=${MQTTUI_ADMIN_USER:-admin}
+      - MQTTUI_ADMIN_PASSWORD=${MQTTUI_ADMIN_PASSWORD:-changeme}
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key}
+    depends_on:
+      - mosquitto
+    networks:
+      - traefik_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mqttui.rule=Host(`mqttui.${DOMAIN}`)"
+      - "traefik.http.routers.mqttui.entrypoints=https"
+      - "traefik.http.routers.mqttui.tls=true"
+      - "traefik.http.services.mqttui.loadbalancer.server.port=5000"
+      - "traefik.http.routers.mqttui.middlewares=chain-tinyauth-oauth@file"
+      # - "traefik.http.routers.mqttui.middlewares=chain-no-auth@file"
+
+networks:
+  traefik_network:
+    external: true

@@ -13,6 +13,11 @@ services:
       SMTP_TIMEOUT: 15
       EXTENDED_LOGGING: "true"
       TZ: "America/Toronto"
+      LOG_FILE: /data/vaultwarden.log
+      PUSH_ENABLED: true
+      PUSH_INSTALLATION_ID: fe33d1d7-2587-49bb-8c3f-b34c00141b6b
+      PUSH_INSTALLATION_KEY: KkRAQJI5OQBdHm2SxghF
+      SIGNUPS_ALLOWED: false
     volumes:
       - ${DATA_DIR}/vaultwarden:/data # the path before the : can be changed
     labels:
@@ -28,14 +33,14 @@ services:
       - "traefik.http.routers.vaultwarden.middlewares=chain-no-auth@file"
       - "traefik.http.services.vaultwarden.loadbalancer.server.port=80"
 
-      # add if vaultwarden.webninja.me/github is called, it will redirect to the github page
-      - "traefik.http.routers.vaultwarden-webninja.rule=Host(`vaultwarden.webninja.me`) && (Path(`/github`) || Path(`/admin`))"
-      - "traefik.http.routers.vaultwarden-webninja.entrypoints=https"
-      - "traefik.http.routers.vaultwarden-webninja.middlewares=chain-no-auth@file, redirect-to-github-vaultwarden@file"
-      - "traefik.http.routers.vaultwarden-webninja.tls=true"
-      - "traefik.http.routers.vaultwarden-webninja.priority=100"
-      - "traefik.http.routers.vaultwarden-webninja.service=vaultwarden-webninja"
-      - "traefik.http.services.vaultwarden-webninja.loadbalancer.server.port=80"
+      # # add if vaultwarden.webninja.me/github is called, it will redirect to the github page
+      # - "traefik.http.routers.vaultwarden-webninja.rule=Host(`vaultwarden.webninja.me`) && (Path(`/github`) || Path(`/admin`))"
+      # - "traefik.http.routers.vaultwarden-webninja.entrypoints=https"
+      # - "traefik.http.routers.vaultwarden-webninja.middlewares=chain-no-auth@file, redirect-to-github-vaultwarden@file"
+      # - "traefik.http.routers.vaultwarden-webninja.tls=true"
+      # - "traefik.http.routers.vaultwarden-webninja.priority=100"
+      # - "traefik.http.routers.vaultwarden-webninja.service=vaultwarden-webninja"
+      # - "traefik.http.services.vaultwarden-webninja.loadbalancer.server.port=80"
 
       # Prevent watchtower from updating this container
       - com.centurylinklabs.watchtower.monitor-only="true"

@@ -1,0 +1,28 @@
+services:
+  matter-server:
+    # image: ghcr.io/matter-js/python-matter-server:beta
+    image: ghcr.io/matter-js/matterjs-server:latest
+    container_name: matter-server
+    restart: unless-stopped
+    security_opt:
+      - apparmor=unconfined
+    env_file: .env
+    volumes:
+      # - ${DATA_DIR}/data/matter:/data
+      - ${DATA_DIR}/data/matter-js:/data
+      - /run/dbus:/run/dbus:ro
+    environment:
+      - ENABLE_TEST_NET_DCL=true
+      - PRODUCTION_MODE=true
+      
+    network_mode: host
+    # networks:
+    #   - traefik_network # Add this line
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.matter.rule=Host(`matter.${DOMAIN}`)"
+      - "traefik.http.routers.matter.entrypoints=https"
+      - "traefik.http.routers.matter.tls=true"
+      - "traefik.http.routers.matter.service=matter-server@file"
+      - "traefik.http.services.matter.loadBalancer.server.port=5580"
+      - "traefik.http.services.matter.loadBalancer.passHostHeader=true"

@@ -1,0 +1,56 @@
+services:
+  scrypted:
+    container_name: scrypted
+    image: ghcr.io/koush/scrypted
+    restart: unless-stopped
+    
+    # Required for native mDNS broadcast delivery directly to your physical LAN
+    network_mode: host
+    
+    # NOTE: The 'ports' block is omitted entirely. 
+    # In host mode, the container binds directly to the host's network interfaces.
+    
+    environment:
+      # NVR Storage Activation
+      - SCRYPTED_NVR_VOLUME=/nvr
+      
+      # Watchtower Integration Webhook
+      - SCRYPTED_WEBHOOK_UPDATE_AUTHORIZATION=Bearer ${WATCHTOWER_HTTP_API_TOKEN:-env_missing_fallback}
+      - SCRYPTED_WEBHOOK_UPDATE=http://localhost:10444/v1/update
+
+      # Option A: Spins up an isolated internal Avahi daemon inside the container.
+      # Essential for host mode to gracefully handle mDNS when other software uses 5353.
+      - SCRYPTED_DOCKER_AVAHI=true
+
+    volumes:
+      # Persistent Storage Maps
+      - /home/pratik/media/video:/nvr
+      - /home/pratik/appData/data/scrypted:/server/volume
+
+      # Option A Configuration: Map host avahi services directory.
+      # This ensures existing host mDNS definitions remain discoverable if needed.
+      # REMOVED: /var/run/dbus mapping (Incompatible with internal Avahi setup)
+      - /etc/avahi/services:/etc/avahi/services:ro
+
+    # REMOVED: security_opt apparmor:unconfined (Not required without host D-Bus mapping)
+
+    devices:
+      # Hardware acceleration APIs for video decoding/encoding pipeline
+      - /dev/dri:/dev/dri
+      # - /dev/kfd:/dev/kfd
+
+    logging:
+      driver: "none"
+
+    labels:
+      - "com.centurylinklabs.watchtower.scope=scrypted"
+      - "traefik.enable=true"
+      - "traefik.http.routers.scrypted.rule=Host(`camera.webninja.me`)"
+      - "traefik.http.routers.scrypted.entrypoints=https"
+      - "traefik.http.routers.scrypted.tls=true"
+      - "traefik.http.routers.scrypted.service=scrypted-server@file"
+      - "traefik.http.services.scrypted.loadBalancer.server.port=11080"
+      - "traefik.http.services.scrypted.loadBalancer.passHostHeader=true"
+    dns:
+      - ${SCRYPTED_DNS_SERVER_0:-1.1.1.1}
+      - ${SCRYPTED_DNS_SERVER_1:-8.8.8.8}
