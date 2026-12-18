@@ -2,7 +2,7 @@ include:
   # check if drives are mounted
   - docker-compose.mount-check.yml
 
-  # # converter
+  # # # converter
   # - docker-compose.converter.yml
 
   # Plex and jellyfin
@@ -20,5 +20,5 @@ include:
   # Overseerr, Jellyseer, requesterr
   - docker-compose.requester.yml
 
-  # Koito and multi-scrobbler
-  - docker-compose.scrobbler.yml
+  # # Koito and multi-scrobbler
+  # - docker-compose.scrobbler.yml

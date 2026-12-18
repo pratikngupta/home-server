@@ -10,9 +10,11 @@ services:
   # gluetun VPN
   gluetun:
     container_name: gluetun
-    image: qmcgaw/gluetun
+    image: qmcgaw/gluetun:latest
     cap_add:
       - NET_ADMIN
+    environment:
+      - UPDATER_PERIOD=24h
     devices:
       - /dev/net/tun:/dev/net/tun
     env_file: .env
@@ -38,9 +40,9 @@ services:
       - "traefik.http.routers.gluetun-qbittorrent.priority=10"
       - "tinyauth.domain=qbittorrent.techsanctuary.me"
 
-    depends_on:
-      mount-check:
-        condition: service_healthy
+    #depends_on:
+    #mount-check:
+    #condition: service_healthy
 
   # qBittorrent: Torrent client
   qbittorrent:
@@ -65,34 +67,6 @@ services:
       mount-check:
         condition: service_healthy
 
-  iqbit:
-    image: pratikngupta/iqbit:latest
-    container_name: iqbit
-    restart: unless-stopped
-    networks:
-      - traefik_network
-    # ports:
-    #   - 8081:8081
-    environment:
-      - QBIT_HOST=https://qbittorrent.techsanctuary.me
-      - STANDALONE_SERVER_PORT=8081
-
-    labels:
-      - "traefik.enable=true"
-      ## Internal access
-      - "traefik.http.routers.mobile-qbittorrent.rule=Host(`iqbit.techsanctuary.me`)"
-      - "traefik.http.routers.mobile-qbittorrent.entrypoints=https"
-      - "traefik.http.services.mobile-qbittorrent.loadbalancer.server.port=8081"
-      ## add google oauth
-      - "traefik.http.routers.mobile-qbittorrent.middlewares=chain-tinyauth-oauth@file"
-      ## theme file for mobile-qbittorrent
-      # enable tls
-      - "traefik.http.routers.mobile-qbittorrent.tls=true"
-      - "dev.dozzle.group=Smart Media"
-    depends_on:
-      mount-check:
-        condition: service_healthy
-
   # flaresolverr: proxy to resolve cloudflare protected sites
   byparr:
     container_name: byparr
@@ -104,9 +78,9 @@ services:
       - traefik_network
     labels:
       - "dev.dozzle.group=Smart Media"
-    depends_on:
-      mount-check:
-        condition: service_healthy
+    #depends_on:
+    #mount-check:
+    #condition: service_healthy
 
 networks:
   traefik_network:

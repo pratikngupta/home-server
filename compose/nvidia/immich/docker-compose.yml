@@ -22,6 +22,7 @@ services:
       - ${APPLE_DIR}:/mnt/photo/apple
       - ${GOOGLE_DIR}:/mnt/photo/google
       - ${ORIGINAL_DIR}:/mnt/photo/original-archive
+      - ${CANNON_PHOTO_DIR}:/mnt/photo/cannon
     env_file:
       - .env
     # ports:
@@ -44,50 +45,6 @@ services:
       # define network for traefik
       - "traefik.docker.network=traefik_network"
       - "traefik.http.routers.immich.middlewares=chain-no-auth@file"
-
-  immichframe:
-    container_name: immichframe
-    image: ghcr.io/immichframe/immichframe:latest
-    restart: on-failure
-    volumes:
-      - ${DATA_DIR}/immich/frame:/app/Config
-    #   - PATH/TO/CUSTOMCSS/custom.css:/app/wwwroot/static/custom.css
-    # ports:
-    #   - "8080:8080"
-    env_file: .env
-    environment:
-      TZ: America/Toronto
-    networks:
-      - immich_internal
-      - traefik_network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.immich-frame.rule=Host(`immich-frame.${DOMAIN}`)"
-      - "traefik.http.routers.immich-frame.entrypoints=https"
-      - "traefik.http.routers.immich-frame.tls=true"
-      - "traefik.http.services.immich-frame.loadbalancer.server.port=8080"
-      # define network for traefik
-      - "traefik.docker.network=traefik_network"
-      - "traefik.http.routers.immich-frame.middlewares=chain-no-auth@file"
-
-  immich_power_tools:
-    container_name: immich_power_tools
-    image: ghcr.io/varun-raj/immich-power-tools:latest
-    ports:
-      - "3100:3000"
-    env_file: .env
-    networks:
-      - traefik_network
-      - immich_internal
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.immich-tools.rule=Host(`immich-tools.${DOMAIN}`)"
-      - "traefik.http.routers.immich-tools.entrypoints=https"
-      - "traefik.http.routers.immich-tools.tls=true"
-      - "traefik.http.services.immich-tools.loadbalancer.server.port=3000"
-      # define network for traefik
-      - "traefik.docker.network=traefik_network"
-      - "traefik.http.routers.immich-tools.middlewares=chain-no-auth@file"
 
   immich-machine-learning:
     container_name: immich_machine_learning
@@ -119,7 +76,8 @@ services:
 
   database:
     container_name: immich_postgres
-    image: docker.io/tensorchord/pgvecto-rs:pg14-v0.2.0@sha256:90724186f0a3517cf6914295b5ab410db9ce23190a2d9d0b9dd6463e3fa298f0
+    # image: docker.io/tensorchord/pgvecto-rs:pg14-v0.2.0@sha256:90724186f0a3517cf6914295b5ab410db9ce23190a2d9d0b9dd6463e3fa298f0
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0    
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
@@ -128,14 +86,7 @@ services:
     volumes:
       # Do not edit the next line. If you want to change the database storage location on your system, edit the value of DB_DATA_LOCATION in the .env file
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
-    healthcheck:
-      test: >-
-        pg_isready --dbname="$${POSTGRES_DB}" --username="$${POSTGRES_USER}" || exit 1; Chksum="$$(psql --dbname="$${POSTGRES_DB}" --username="$${POSTGRES_USER}" --tuples-only --no-align --command='SELECT COALESCE(SUM(checksum_failures), 0) FROM pg_stat_database')"; echo "checksum failure count is $$Chksum"; [ "$$Chksum" = '0' ] || exit 1
-      interval: 5m
-      start_interval: 30s
-      start_period: 5m
-    command: >-
-      postgres -c shared_preload_libraries=vectors.so -c 'search_path="$$user", public, vectors' -c logging_collector=on -c max_wal_size=2GB -c shared_buffers=512MB -c wal_compression=on
+    shm_size: 128mb
     restart: always
     networks:
       - immich_internal
