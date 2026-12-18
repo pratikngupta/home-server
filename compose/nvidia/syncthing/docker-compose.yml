@@ -1,0 +1,66 @@
+services:
+  syncthing:
+    image: syncthing/syncthing
+    container_name: syncthing
+    hostname: my-syncthing
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - STGUIADDRESS=0.0.0.0:8384
+    volumes:
+      - /mnt/transcode/sync:/var/syncthing
+    restart: unless-stopped
+    healthcheck:
+      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+      interval: 1m
+      timeout: 10s
+      retries: 3
+    network_mode: "host"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.syncthing.rule=Host(`syncthing.techsanctuary.me`)"
+      - "traefik.http.routers.syncthing.entrypoints=https"
+      - "traefik.http.routers.syncthing.tls=true"
+      - "traefik.http.routers.syncthing.service=syncthing-server@file"
+      - "traefik.http.services.syncthing.loadBalancer.server.port=8384"
+      - "traefik.http.services.syncthing.loadBalancer.passHostHeader=true"
+
+networks:
+  traefik_network:
+    external: true
+
+# services:
+#   syncthing:
+#     image: syncthing/syncthing
+#     container_name: syncthing
+#     hostname: my-syncthing
+#     environment:
+#       - PUID=1000
+#       - PGID=1000
+#       - STGUIADDRESS=0.0.0.0:8384
+#     volumes:
+#       - /mnt/transcode/sync:/var/syncthing
+#     restart: unless-stopped
+#     healthcheck:
+#       test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+#       interval: 1m
+#       timeout: 10s
+#       retries: 3
+#     ports:
+#       - 8384:8384
+#       - 22000:22000
+#       - 21027:21027/udp
+#     networks:
+#       - traefik_network
+#     labels:
+#       - "traefik.enable=true"
+#       - "traefik.http.routers.syncthing.rule=Host(`syncthing.techsanctuary.me`)"
+#       - "traefik.http.routers.syncthing.entrypoints=https"
+#       - "traefik.http.routers.syncthing.tls=true"
+#       - "traefik.http.routers.syncthing.service=syncthing-server@file"
+#       - "traefik.http.services.syncthing.loadBalancer.server.port=8384"
+#       - "traefik.http.services.syncthing.loadBalancer.passHostHeader=true"
+
+# networks:
+#   traefik_network:
+#     external: true

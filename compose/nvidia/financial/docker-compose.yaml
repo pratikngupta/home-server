@@ -1,0 +1,35 @@
+services:
+  actual_server:
+    image: docker.io/actualbudget/actual-server:latest
+    ports:
+      # This line makes Actual available at port 5006 of the device you run the server on,
+      # i.e. http://localhost:5006. You can change the first number to change the port, if you want.
+      - '5006:5006'
+    networks:
+      - traefik_network
+    volumes:
+      # Change './actual-data' below to the path to the folder you want Actual to store its data in on your server.
+      # '/data' is the path Actual will look for its files in by default, so leave that as-is.
+      - /mnt/docker/appData/actual_budget:/data
+    healthcheck:
+      # Enable health check for the instance
+      test: ['CMD-SHELL', 'node scripts/health-check.js']
+      # health check using self signed certs
+      # test: ['CMD-SHELL', 'NODE_EXTRA_CA_CERTS=/data/selfhost.crt node scripts/health-check.js']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.budget.rule=Host(`budget.techsanctuary.me`)"
+      - "traefik.http.routers.budget.entrypoints=https"
+      - "traefik.http.routers.budget.tls=true"
+      ## Middlewaress
+      - "traefik.http.routers.budget.middlewares=chain-no-auth@file"
+      # - "traefik.http.routers.budget.middlewares=chain-no-auth@file"
+
+networks:
+  traefik_network:
+    external: true

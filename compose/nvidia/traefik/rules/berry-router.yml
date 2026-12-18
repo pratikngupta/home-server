@@ -1,0 +1,74 @@
+http:
+  routers:
+    berry:
+      rule: "Host(`berry.techsanctuary.me`)"
+      entryPoints:
+        - https
+      service: berry-svc
+      tls: true
+      middlewares:
+        - chain-tinyauth-oauth
+      # middlewares: [] # Add if you want auth, etc.
+
+    berry-luci:
+      rule: "Host(`luci.techsanctuary.me`)"
+      entryPoints:
+        - https
+      service: berry-luci-svc
+      tls: true
+      middlewares:
+        - chain-tinyauth-oauth
+      # middlewares: [] # Add if you want auth, etc.
+
+    tp-switch:
+      rule: "Host(`switch.techsanctuary.me`)"
+      entryPoints:
+        - https
+      service: switch-svc
+      tls: true
+      middlewares:
+        - chain-tinyauth-oauth
+      # middlewares: [] # Add if you want auth, etc.
+
+    bell:
+      rule: "Host(`bell.techsanctuary.me`)"
+      entryPoints:
+        - https
+      service: bell-svc
+      tls: true
+      # middlewares: [] # Add if you want auth, etc.
+
+    phone:
+      rule: "Host(`phone.techsanctuary.me`)"
+      entryPoints:
+        - https
+      service: phone-svc
+      tls: true
+      # middlewares: [] # Add if you want auth, etc.
+
+  services:
+    berry-svc:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.2.30"
+
+    berry-luci-svc:
+      loadBalancer:
+        servers:
+          - url: "https://192.168.2.30:8443"
+
+    switch-svc:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.2.100"
+
+    bell-svc:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.2.1"
+    
+    phone-svc:
+      loadBalancer:
+        servers:
+          - url: "http://10.0.0.195:8000"
+    

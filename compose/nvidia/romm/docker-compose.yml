@@ -1,0 +1,62 @@
+volumes:
+  mysql_data:
+
+services:
+  romm:
+    image: rommapp/romm:latest
+    container_name: romm
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ${DATA_DIR}/romm/romm_resources:/romm/resources # Resources fetched from IGDB (covers, screenshots, etc.)
+      - ${DATA_DIR}/romm/romm_redis_data:/redis-data # Cached data for background tasks
+      - ${DATA_DIR}/romm/library:/romm/library # Your game library. Check https://github.com/rommapp/romm?tab=readme-ov-file#folder-structure for more details.
+      - ${DATA_DIR}/romm/assets:/romm/assets # Uploaded saves, states, etc.
+      - ${DATA_DIR}/romm/config:/romm/config # Path where config.yml is stored
+    # ports:
+    #     - 80:8080
+    networks:
+      - traefik_network
+      - romm_network
+    labels:
+      # traefik enable
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_network"
+      - "traefik.http.routers.romm.rule=Host(`romm.techsanctuary.me`)"
+      - "traefik.http.routers.romm.entrypoints=https"
+      - "traefik.http.routers.romm.priority=1"
+      - "traefik.http.routers.romm.tls=true"
+      - "traefik.http.routers.romm.service=romm"
+      - "traefik.http.routers.romm.middlewares=chain-tinyauth-oauth@file"
+      - "traefik.http.services.romm.loadbalancer.server.port=8080"
+
+    depends_on:
+      romm-db:
+          condition: service_healthy
+          restart: true
+
+  romm-db:
+    image: mariadb:latest
+    container_name: romm-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - romm_network
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      start_period: 30s
+      start_interval: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  romm_network:
+    name: romm_network
+    driver: bridge
+  traefik_network:
+    external: true

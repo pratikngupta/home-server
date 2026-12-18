@@ -70,40 +70,45 @@ services:
       - "traefik.http.routers.dozzle.middlewares=chain-tinyauth-oauth@file"
       # - "traefik.http.routers.dozzle.middlewares=chain-no-auth@file"
 
-  watchtower:
-    container_name: watchtower
-    image: containrrr/watchtower
-    networks:
-      - traefik_network
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    env_file: .env
-    environment:
-      - WATCHTOWER_SCHEDULE=0 0 8 * * *
-      - WATCHTOWER_NOTIFICATIONS=shoutrrr
-      - WATCHTOWER_HTTP_API_TOKEN=${WATCHTOWER_HTTP_API_TOKEN}
-      - WATCHTOWER_HTTP_API_METRICS=true
-      - WATCHTOWER_CLEANUP=true
-      - WATCHTOWER_NOTIFICATION_URL=${WATCHTOWER_NOTIFICATION_URL}
-
-    labels:
-      - "traefik.enable=false"
-
-  # diun:
-  #   container_name: diun
-  #   image: crazymax/diun:latest
-  #   command: serve
+  # watchtower:
+  #   container_name: watchtower
+  #   image: containrrr/watchtower
   #   networks:
   #     - traefik_network
   #   volumes:
-  #     - ${DATA_DIR}/diun:/data
-  #     - ${DATA_DIR}/diun/diun.yml:/diun.yml:ro
   #     - /var/run/docker.sock:/var/run/docker.sock
+  #   env_file: .env
   #   environment:
-  #     - TZ=America/Toronto
-  #     - LOG_LEVEL=info
-  #     - LOG_JSON=false
-  #   restart: always
+  #     - WATCHTOWER_SCHEDULE=0 0 8 * * *
+  #     - WATCHTOWER_NOTIFICATIONS=shoutrrr
+  #     - WATCHTOWER_HTTP_API_TOKEN=${WATCHTOWER_HTTP_API_TOKEN}
+  #     - WATCHTOWER_HTTP_API_METRICS=true
+  #     - WATCHTOWER_CLEANUP=true
+  #     - WATCHTOWER_NOTIFICATION_URL=${WATCHTOWER_NOTIFICATION_URL}
+
+  #   labels:
+  #     - "traefik.enable=false"
+
+  whatsupdocker:
+    image: getwud/wud
+    container_name: wud
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # ports:
+    #   - 3000:3000
+    networks:
+      - traefik_network
+    restart: unless-stopped
+    env_file: .env
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.wud.rule=Host(`wud.${DOMAIN}`)"
+      - "traefik.http.routers.wud.entrypoints=https"
+      - "traefik.http.routers.wud.tls=true"
+      - "traefik.http.services.wud.loadbalancer.server.port=3000"
+      - "traefik.http.routers.wud.middlewares=chain-tinyauth-oauth@file"
+      # - "traefik.http.routers.wud.middlewares=chain-no-auth@file"
+
 
   speedtest:
     restart: unless-stopped
@@ -136,7 +141,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /sys:/sys:ro
       - /mnt/main:/mnt/main:ro
-      # - ${DRIVE_ONE}:/mnt/DRIVE_ONE:ro
+      # - ${DRIVE_POOL}:/mnt/DRIVE_POOL:ro
       # - ${DRIVE_TWO}:/mnt/DRIVE_TWO:ro
       # - ${DRIVE_THREE}:/mnt/DRIVE_THREE:ro
       - /:/host:ro
@@ -159,41 +164,41 @@ services:
       - "traefik.http.routers.glance-no-auth.service=glance-no-auth"
       - "traefik.http.services.glance-no-auth.loadbalancer.server.port=61208"
 
-  netdata:
-    image: netdata/netdata:edge
-    container_name: netdata
-    pid: host
-    network_mode: host
-    restart: unless-stopped
-    env_file: .env
-    cap_add:
-      - SYS_PTRACE
-      - SYS_ADMIN
-    security_opt:
-      - apparmor:unconfined
-    volumes:
-      - ${DATA_DIR}/netdata/config:/etc/netdata
-      - ${DATA_DIR}/netdata/lib:/var/lib/netdata
-      - ${DATA_DIR}/netdata/cache:/var/cache/netdata
-      - /:/host/root:ro,rslave
-      - /etc/passwd:/host/etc/passwd:ro
-      - /etc/group:/host/etc/group:ro
-      - /etc/localtime:/etc/localtime:ro
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /etc/os-release:/host/etc/os-release:ro
-      - /var/log:/host/var/log:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities:
-                - gpu
-                - compute
-                - video
+  # netdata:
+  #   image: netdata/netdata:edge
+  #   container_name: netdata
+  #   pid: host
+  #   network_mode: host
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   cap_add:
+  #     - SYS_PTRACE
+  #     - SYS_ADMIN
+  #   security_opt:
+  #     - apparmor:unconfined
+  #   volumes:
+  #     - ${DATA_DIR}/netdata/config:/etc/netdata
+  #     - ${DATA_DIR}/netdata/lib:/var/lib/netdata
+  #     - ${DATA_DIR}/netdata/cache:/var/cache/netdata
+  #     - /:/host/root:ro,rslave
+  #     - /etc/passwd:/host/etc/passwd:ro
+  #     - /etc/group:/host/etc/group:ro
+  #     - /etc/localtime:/etc/localtime:ro
+  #     - /proc:/host/proc:ro
+  #     - /sys:/host/sys:ro
+  #     - /etc/os-release:/host/etc/os-release:ro
+  #     - /var/log:/host/var/log:ro
+  #     - /var/run/docker.sock:/var/run/docker.sock:ro
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities:
+  #               - gpu
+  #               - compute
+  #               - video
 
 networks:
   traefik_network:

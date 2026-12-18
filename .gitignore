@@ -17,7 +17,7 @@ pgdata/
 beszel_agent_data/
 *_agent_data/
 
-# Large images (keep assets out of git)
+# Large images (GOAT.jpg is 25M; keep assets out of git)
 *.jpg
 *.jpeg
 *.png
