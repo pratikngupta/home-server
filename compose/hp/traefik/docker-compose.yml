@@ -4,7 +4,7 @@ secrets:
 
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.7
     container_name: traefik
     restart: unless-stopped
     security_opt:
@@ -56,7 +56,7 @@ services:
       - "traefik.http.routers.traefik-secure.service=api@internal"
 
   tinyauth:
-    image: ghcr.io/steveiliop56/tinyauth:latest
+    image: ghcr.io/tinyauthapp/tinyauth:latest
     container_name: tinyauth
     restart: unless-stopped
     networks:

@@ -13,3 +13,18 @@ appdata/
 pgdata/
 
 *.toml
+# Runtime data (agent fingerprints, caches)
+beszel_agent_data/
+*_agent_data/
+
+# Large images (keep assets out of git)
+*.jpg
+*.jpeg
+*.png
+
+# Backup files
+*.bak
+
+# Files with secrets / large binaries
+setup.txt
+*.deb
