@@ -10,3 +10,6 @@
 [submodule "compose/hp/SMS-Relay"]
 	path = compose/hp/SMS-Relay
 	url = git@github.com:pratikngupta/SMS-Relay.git
+[submodule "compose/hp/waveshare-eink-bus-display"]
+	path = compose/hp/waveshare-eink-bus-display
+	url = git@github.com:pratikngupta/waveshare-eink-bus-display.git
